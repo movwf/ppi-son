@@ -1,0 +1,14 @@
+[project]
+name = "ppi-son"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "faker>=40.36.0",
+    "fastapi>=0.141.1",
+    "gliner>=0.2.28",
+    "pymupdf>=1.28.0",
+    "python-multipart>=0.0.32",
+    "uvicorn[standard]>=0.52.0",
+]

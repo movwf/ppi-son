@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PPI Obfuscator | GLiNER-Powered Privacy Protection</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- Navbar / Header -->
+    <header class="navbar">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+          <div class="brand-title">PPI Obfuscator</div>
+          <div class="brand-subtitle">Zero-Shot Sensitive Entity Extraction & Anonymization Engine</div>
+        </div>
+      </div>
+      
+      <div class="status-badges">
+        <div class="badge">
+          <span class="badge-dot" id="status-dot"></span>
+          <span id="model-status-text">GLiNER Large v2.1</span>
+        </div>
+        <div class="badge">
+          <i class="fa-solid fa-microchip" style="color: var(--accent-purple);"></i>
+          <span id="device-info">CPU / CUDA</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+      
+      <!-- Step 1: Input Document & Configuration -->
+      <div class="grid-2">
+        
+        <!-- Upload Card -->
+        <div class="card">
+          <div class="card-title">
+            <i class="fa-solid fa-file-pdf"></i>
+            1. Select Document
+          </div>
+
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept=".pdf,.txt" style="display: none;">
+            <div class="dropzone-icon">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div class="dropzone-text" id="dropzone-filename">
+              Drag & Drop PDF or Click to Browse
+            </div>
+            <div class="dropzone-sub">Supports PDF documents & text files</div>
+          </div>
+
+          <div class="or-divider">
+            <span>OR TRY WITH DEMO DATA</span>
+          </div>
+
+          <button class="btn btn-secondary btn-block" id="btn-load-sample">
+            <i class="fa-solid fa-bolt" style="color: var(--accent-amber);"></i>
+            Load Sample Contract (example-data.pdf)
+          </button>
+        </div>
+
+        <!-- Entity Extraction Settings Card -->
+        <div class="card">
+          <div class="card-title">
+            <i class="fa-solid fa-sliders"></i>
+            2. Entity Extraction Target Settings
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.4rem;">
+              Confidence Threshold: <span id="threshold-val" style="color: #fff; font-weight: 600;">0.35</span>
+            </label>
+            <input type="range" id="threshold-slider" min="0.15" max="0.85" step="0.05" value="0.35" style="width: 100%; accent-color: var(--primary);">
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.4rem;">
+              Target Entity Categories (GLiNER Zero-Shot):
+            </label>
+            <div class="label-chips" id="label-chips">
+              <!-- Dynamically rendered chips -->
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btn-extract" style="margin-top: 1.25rem;">
+            <span id="extract-spinner" class="spinner hidden"></span>
+            <i class="fa-solid fa-magnifying-glass" id="extract-icon"></i>
+            <span id="extract-btn-text">Extract Sensitive Entities</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Step 2: Mapping Matrix Table -->
+      <div class="card hidden" id="mapping-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div class="card-title" style="margin-bottom: 0;">
+            <i class="fa-solid fa-table-list"></i>
+            3. Sensitive Data Mapping & Replacement Rules
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-secondary btn-sm" id="btn-set-synthetic">
+              <i class="fa-solid fa-user-gear"></i> Synthetic Fake
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-set-tokens">
+              <i class="fa-solid fa-code"></i> Tokens [TYPE_1]
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-set-redact">
+              <i class="fa-solid fa-square"></i> Redacted ████
+            </button>
+          </div>
+        </div>
+
+        <div class="matrix-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width: 40px;"><input type="checkbox" id="select-all-entities" checked></th>
+                <th>Extracted Sensitive Text</th>
+                <th>Entity Type</th>
+                <th>Confidence</th>
+                <th>Count</th>
+                <th>Strategy</th>
+                <th>Target Replacement Value</th>
+              </tr>
+            </thead>
+            <tbody id="mapping-tbody">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 1.5rem; text-align: right;">
+          <button class="btn btn-success" id="btn-obfuscate">
+            <span id="obfuscate-spinner" class="spinner hidden"></span>
+            <i class="fa-solid fa-wand-magic-sparkles" id="obfuscate-icon"></i>
+            <span id="obfuscate-btn-text">Apply Obfuscation & Swap Map</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Results & Diff Preview Card -->
+      <div class="card hidden" id="results-card">
+        <div class="card-title">
+          <i class="fa-solid fa-shield-cat"></i>
+          4. Obfuscation Results & Live Document Diff
+        </div>
+
+        <!-- Summary Statistics -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-entities">0</div>
+            <div class="stat-label">Unique Entities</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-swaps" style="color: var(--accent-teal);">0</div>
+            <div class="stat-label">Total Swaps Applied</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-pages">1</div>
+            <div class="stat-label">Document Pages</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-coverage" style="color: var(--accent-purple);">100%</div>
+            <div class="stat-label">Privacy Shield</div>
+          </div>
+        </div>
+
+        <!-- Download & Export Buttons -->
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+          <a id="download-pdf-btn" class="btn btn-primary" href="#" target="_blank" style="text-decoration: none;">
+            <i class="fa-solid fa-file-pdf"></i> Download Redacted PDF
+          </a>
+          <button id="download-text-btn" class="btn btn-secondary">
+            <i class="fa-solid fa-file-lines"></i> Download Clean Text
+          </button>
+          <a id="download-map-btn" class="btn btn-secondary" href="#" target="_blank" style="text-decoration: none;">
+            <i class="fa-solid fa-network-wired"></i> Export Mapping JSON
+          </a>
+        </div>
+
+        <!-- Side by Side Diff Viewer -->
+        <div class="diff-container">
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600;">
+              Original Text (Extracted Entities Highlighted):
+            </div>
+            <div class="diff-box" id="diff-original"></div>
+          </div>
+
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600;">
+              Obfuscated & Swapped Output:
+            </div>
+            <div class="diff-box" id="diff-obfuscated"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
